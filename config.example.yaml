@@ -1,0 +1,106 @@
+# Copy this file to config.yaml and fill it in. config.yaml is git-ignored, so your
+# details never end up on GitHub.
+
+# review = bot fills the form, you check it and click Submit (recommended to start)
+# auto   = bot submits by itself when every required question is answered, there's no
+#          CAPTCHA, and the job scores at least auto_submit_min_score
+mode: review
+auto_submit_min_score: 80
+max_applications_per_day: 15
+min_score: 60            # jobs below this are filtered out
+headless: false          # only applies in auto mode
+# browser_channel: chrome  # use your installed Chrome instead of Playwright's Chromium
+
+profile:
+  first_name: YOUR_FIRST_NAME
+  last_name: YOUR_LAST_NAME
+  email: you@example.com
+  phone: "+1 555 555 5555"
+  location: YOUR_CITY, Ontario, Canada
+  current_company: ""
+  linkedin: https://www.linkedin.com/in/your-profile
+  github: https://github.com/your-username
+  portfolio: ""
+  resume_pdf: resume/resume.pdf     # path relative to this file
+
+# Optional: a plain-text copy of your CV gives better cover letters than PDF extraction
+# resume_text: resume/resume.md
+
+# Skills from your CV. Used to score how well each posting matches you.
+# Only list skills you can back up in an interview.
+skills:
+  - SQL
+  - Python
+  - Excel
+  - Power BI
+  - Tableau
+  - pandas
+  - statistics
+  - data visualization
+  - dashboards
+  - ETL
+
+search:
+  # A title containing any of these gets full title points
+  titles: [data analyst, business intelligence analyst, bi analyst, reporting analyst,
+           business analyst, analytics analyst, junior data scientist, bi developer]
+  # Partial credit for titles containing these words
+  title_words: [data, analyst, analytics, insights, reporting, bi]
+  # Titles containing any of these are skipped outright
+  exclude_title_words: [senior, sr, lead, principal, staff, director, manager, head of, ii, iii]
+  max_years_experience: 3
+  locations: [toronto, ontario, canada, mississauga, waterloo, london, ottawa]
+  allow_remote: true
+  remote_excluded_regions: ["remote - us", "us only", "united states", "usa", "emea", "europe", "uk"]
+
+# Company job boards to watch. Find the slug in the company's careers URL:
+#   job-boards.greenhouse.io/<slug>/...   or  boards.greenhouse.io/<slug>  -> greenhouse
+#   jobs.lever.co/<slug>/...                                              -> lever
+#   jobs.ashbyhq.com/<slug>/...                                           -> ashby
+# Run `python -m jobbot fetch -v` to see which slugs work.
+companies:
+  greenhouse: []      # e.g. [company-slug-1, company-slug-2]
+  lever: []
+  ashby: [cohere]
+
+# Answers to screening questions. Each rule is a regex matched against the question text;
+# the first match wins. A required question with no matching rule is never guessed:
+# the job is handed to you instead. Keep these TRUE: they're legal statements on applications.
+answers:
+  - match: "legally (authori[sz]ed|eligible|entitled|able) to work|authori[sz]ation to work|work permit"
+    answer: "Yes"
+  - match: "spons?or"
+    answer: "No"
+  - match: "linkedin"
+    answer: "https://www.linkedin.com/in/your-profile"
+  - match: "github"
+    answer: "https://github.com/your-username"
+  - match: "website|portfolio"
+    answer: "https://github.com/your-username"
+  - match: "how did you hear|where did you (hear|find)|referral source"
+    answer: "Company website"
+  - match: "relocat"
+    answer: "Yes"
+  - match: "(current|present) (location|city)|where are you (located|based)|^city"
+    answer: "YOUR_CITY, Ontario"
+  - match: "province|state of residence"
+    answer: "Ontario"
+  - match: "^country|country of residence"
+    answer: "Canada"
+  - match: "notice period|start date|when can you start|earliest"
+    answer: "Two weeks"
+  - match: "previously (worked|been employed)|former employee"
+    answer: "No"
+  # Voluntary self-identification. Answer as you like; declining is always allowed.
+  - match: "gender|pronoun|race|ethnic|veteran|disabilit|indigenous|visible minority|sexual orientation|lgbt"
+    answer: "Prefer not to say"
+  # Salary is deliberately left out. Add a rule if you want a fixed answer, e.g.:
+  # - match: "salary|compensation expectation"
+  #   answer: "60000"
+
+cover_letter:
+  enabled: false                    # needs `pip install anthropic` and ANTHROPIC_API_KEY
+  model: claude-sonnet-5-5
+
+db_path: data/jobs.db
+output_dir: output

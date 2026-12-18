@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- Structure copied from a live jobs.ashbyhq.com application form (Dec 2026), simplified. -->
+<html><body>
+<div id="form">
+  <div class="ashby-application-form-field-entry" data-field-path="_systemfield_name">
+    <label class="_heading _required_f7cvd_91 ashby-application-form-question-title" for="_systemfield_name">Name</label>
+    <div><input name="_systemfield_name" required id="_systemfield_name" type="text"></div>
+  </div>
+  <div class="ashby-application-form-field-entry" data-field-path="6187fd70">
+    <label class="_heading _required_f7cvd_91 ashby-application-form-question-title" for="6187fd70">Phone Number</label>
+    <input name="6187fd70" required id="6187fd70" type="tel">
+  </div>
+  <div class="ashby-application-form-field-entry" data-field-path="_systemfield_email">
+    <label class="_heading _required_f7cvd_91 ashby-application-form-question-title" for="_systemfield_email">Email</label>
+    <div><input name="_systemfield_email" required id="_systemfield_email" type="email"></div>
+  </div>
+  <div class="ashby-application-form-field-entry" data-field-path="_systemfield_location">
+    <label class="_heading _required_f7cvd_91 ashby-application-form-question-title" for="_systemfield_location">Location</label>
+    <div><input id="loc" placeholder="Start typing..." aria-autocomplete="list" role="combobox"></div>
+    <ul role="listbox" id="loc-list"></ul>
+  </div>
+  <div class="ashby-application-form-field-entry" data-field-path="090051c4">
+    <label class="_heading  ashby-application-form-question-title" for="090051c4">LinkedIn</label>
+    <div><input name="090051c4" id="090051c4" type="text"></div>
+  </div>
+  <div class="ashby-application-form-field-entry" data-field-path="_systemfield_resume">
+    <label class="_heading _required_f7cvd_91 ashby-application-form-question-title" for="_systemfield_resume">Resume</label>
+    <input id="_systemfield_resume" type="file" required>
+  </div>
+  <div class="ashby-application-form-field-entry" data-field-path="fe19ec8e">
+    <label class="_heading _required_f7cvd_91 ashby-application-form-question-title" for="fe19ec8e">Are you authorized to work in the country you currently reside in?</label>
+    <div>
+      <input type="radio" class="ashby-application-form-input-radio-group-option-radio" id="r0" name="grp1" value="Yes">
+      <label class="ashby-application-form-input-radio-group-option-label" for="r0">Yes</label>
+      <input type="radio" class="ashby-application-form-input-radio-group-option-radio" id="r1" name="grp1" value="No">
+      <label class="ashby-application-form-input-radio-group-option-label" for="r1">No</label>
+    </div>
+  </div>
+  <div class="ashby-application-form-field-entry" data-field-path="8be5c972">
+    <label class="_heading _required_f7cvd_91 ashby-application-form-question-title" for="8be5c972">Do you, now or in the future, require sponorship to work in the country you currently reside in?</label>
+    <div>
+      <button type="button" class="opt" onclick="this.parentNode.querySelector('input').checked=false;this.parentNode.dataset.v='Yes'">Yes</button>
+      <button type="button" class="opt" onclick="this.parentNode.querySelector('input').checked=false;this.parentNode.dataset.v='No'">No</button>
+      <input type="checkbox" name="8be5c972" style="display:none">
+    </div>
+  </div>
+  {{EXTRA}}
+  <button type="button" id="submit" onclick="submitForm()">Submit Application</button>
+</div>
+<script>
+  const loc = document.getElementById('loc'), list = document.getElementById('loc-list');
+  loc.addEventListener('input', () => {
+    const q = loc.value.toLowerCase();
+    list.innerHTML = ['Toronto, Ontario, Canada', 'Toronto, Ohio, United States', 'Windsor, Ontario, Canada']
+      .filter(c => c.toLowerCase().startsWith(q))
+      .map(c => `<li role="option" onclick="loc.value='${c}';list.innerHTML=''">${c}</li>`).join('');
+  });
+  function submitForm() {
+    const sponsor = document.querySelector('[data-field-path="8be5c972"] div').dataset.v;
+    if (!sponsor || !loc.value.includes(',')) { alert('missing'); return; }
+    document.body.innerHTML = '<h2>Your application was successfully submitted.</h2>';
+  }
+</script>
+</body></html>

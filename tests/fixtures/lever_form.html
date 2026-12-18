@@ -1,0 +1,23 @@
+<!doctype html>
+<html><body>
+<form onsubmit="event.preventDefault(); document.body.innerHTML='<h3>Application submitted</h3>';">
+  <input type="file" name="resume">
+  <input name="name"><input name="email"><input name="phone"><input name="location"><input name="org">
+  <input name="urls[LinkedIn]"><input name="urls[GitHub]"><input name="urls[Portfolio]">
+  <ul>
+    <li class="application-question">
+      <div class="application-label">Are you legally authorized to work in Canada? <span class="required">✱</span></div>
+      <div class="application-field">
+        <label><input type="radio" name="cards[q1]" value="Yes">Yes</label>
+        <label><input type="radio" name="cards[q1]" value="No">No</label>
+      </div>
+    </li>
+    <li class="application-question">
+      <div class="application-label">Describe your favourite SQL project <span class="required">✱</span></div>
+      <div class="application-field"><textarea name="cards[q2]"></textarea></div>
+    </li>
+  </ul>
+  <textarea name="comments"></textarea>
+  <button id="btn-submit" type="submit">Submit application</button>
+</form>
+</body></html>
