@@ -122,3 +122,18 @@ def _seniority(title: str, desc: str, cfg: dict) -> tuple[int, str]:
     if asked is not None:
         return 8, f"asks {asked} years"
     return 6, "level not stated"
+
+
+def title_prefilter(cfg: dict):
+    """Cheap title-only check used before fetching full postings from slow sources.
+    Lenient on purpose: anything that could earn title points passes."""
+    search = cfg.get("search", {})
+    excluded = search.get("exclude_title_words", [])
+    wanted = list(search.get("titles", [])) + list(search.get("title_words", []))
+
+    def keep(title: str) -> bool:
+        t = normalise(title)
+        if any(contains_term(t, w) for w in excluded):
+            return False
+        return not wanted or any(contains_term(t, w) for w in wanted)
+    return keep

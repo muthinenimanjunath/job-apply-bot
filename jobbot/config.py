@@ -52,4 +52,9 @@ def _validate(cfg: dict, base: Path) -> None:
     if not cfg.get("skills"):
         raise ConfigError("skills: list at least a few skills from your CV (used for scoring)")
     if not cfg.get("companies"):
-        raise ConfigError("companies: add at least one Greenhouse, Lever or Ashby board")
+        raise ConfigError("companies: add at least one job board (see config.example.yaml)")
+    from .sources import FETCHERS
+    unknown = [k for k in cfg["companies"] if k not in FETCHERS]
+    if unknown:
+        raise ConfigError(f"companies: unknown platform(s) {', '.join(unknown)}. "
+                          f"Supported: {', '.join(FETCHERS)}")

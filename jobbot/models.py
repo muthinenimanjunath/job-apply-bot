@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 
 @dataclass
 class Job:
-    source: str            # greenhouse | lever | ashby
+    source: str            # greenhouse | lever | ashby | workable | smartrecruiters | workday
     company: str           # board token / company slug
     job_id: str
     title: str

@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 
@@ -15,7 +16,8 @@ def cfg(tmp_path):
     return {
         "mode": "review", "auto_submit_min_score": 80, "max_applications_per_day": 15,
         "min_score": 60, "db_path": str(tmp_path / "jobs.db"), "output_dir": str(tmp_path / "out"),
-        "headless": True, "cover_letter": {"enabled": False, "model": "x"},
+        "headless": True, "browser_channel": os.environ.get("JOBBOT_BROWSER_CHANNEL"),
+        "cover_letter": {"enabled": False, "model": "x"},
         "profile": {"first_name": "Alex", "last_name": "Test", "email": "m@example.com",
                     "phone": "+1 555 555 5555", "location": "Toronto, Ontario",
                     "linkedin": "https://linkedin.com/in/test", "github": "https://github.com/test",

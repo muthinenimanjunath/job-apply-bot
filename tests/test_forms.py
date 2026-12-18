@@ -101,3 +101,45 @@ def test_ashby_required_free_text_hands_over(cfg, tmp_path):
     out = apply_to(row("ashby", ashby_page(tmp_path, extra)), cfg, None)
     assert out.status == "needs_manual"
     assert "Why Cohere?" in out.fill.unanswered_required
+
+
+def page_from(tmp_path, name, extra=""):
+    p = tmp_path / f"{name}.html"
+    p.write_text((FIXTURES / f"{name}_form.html").read_text().replace("{{EXTRA}}", extra))
+    return p.as_uri()
+
+
+def test_workable_complete_form_submits(cfg, tmp_path):
+    cfg["mode"] = "auto"
+    out = apply_to(row("workable", page_from(tmp_path, "workable")), cfg, None)
+    assert out.status == "applied", (out.note, out.fill)
+    filled = " ".join(out.fill.filled)
+    for part in ("first name", "last name", "email", "phone", "resume", "location",
+                 "LinkedIn", "authorized", "sponsorship"):
+        assert part in filled, part
+
+
+def test_workable_unknown_required_question_hands_over(cfg, tmp_path):
+    cfg["mode"] = "auto"
+    extra = ('<label for="QA_2001"><span>Describe a dashboard you built</span><span>*</span></label>'
+             '<textarea id="QA_2001" required></textarea>')
+    out = apply_to(row("workable", page_from(tmp_path, "workable", extra)), cfg, None)
+    assert out.status == "needs_manual"
+    assert any("Describe a dashboard" in q for q in out.fill.unanswered_required)
+
+
+def test_smartrecruiters_fills_step_one_but_never_auto_submits(cfg, tmp_path):
+    cfg["mode"] = "auto"
+    out = apply_to(row("smartrecruiters", page_from(tmp_path, "smartrecruiters")), cfg, None)
+    assert out.fill.complete, out.fill
+    assert {"first name", "last name", "email", "confirm email", "phone", "LinkedIn",
+            "resume"} <= set(out.fill.filled)
+    assert out.status == "needs_manual" and "never auto-submits" in out.note
+
+
+def test_workday_opens_browser_instead_of_filling(cfg, monkeypatch):
+    import webbrowser
+    opened = []
+    monkeypatch.setattr(webbrowser, "open", opened.append)
+    out = apply_to(row("workday", "https://acme.wd3.myworkdayjobs.com/Careers/job/x/apply"), cfg, None)
+    assert out.status == "needs_manual" and "account" in out.note and opened

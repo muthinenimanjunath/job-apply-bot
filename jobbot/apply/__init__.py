@@ -4,10 +4,15 @@ from __future__ import annotations
 import webbrowser
 from dataclasses import dataclass
 
-from . import ashby, greenhouse, lever
+from . import ashby, greenhouse, lever, smartrecruiters, workable
 from .common import CONFIRM_TEXT, FillResult
 
-FILLERS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby}
+FILLERS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby,
+           "workable": workable, "smartrecruiters": smartrecruiters}
+MANUAL_REASONS = {
+    "workday": "Workday applications need an account with each employer, so this one is yours. "
+               "Opened it in your browser",
+}
 
 
 @dataclass
@@ -22,7 +27,8 @@ def apply_to(job, cfg: dict, cover_letter_path: str | None, ask=input) -> Outcom
     filler = FILLERS.get(job["source"])
     if filler is None:
         webbrowser.open(job["apply_url"])
-        return Outcome("needs_manual", f"{job['source']} forms aren't auto-filled; opened in your browser")
+        return Outcome("needs_manual", MANUAL_REASONS.get(
+            job["source"], f"{job['source']} forms aren't auto-filled; opened in your browser"))
 
     from playwright.sync_api import sync_playwright
 
@@ -41,13 +47,15 @@ def apply_to(job, cfg: dict, cover_letter_path: str | None, ask=input) -> Outcom
 
         _print_report(job, result)
 
-        if auto and result.complete and (job["score"] or 0) >= cfg["auto_submit_min_score"]:
+        review_only = getattr(filler, "REVIEW_ONLY", False)
+        if auto and not review_only and result.complete \
+                and (job["score"] or 0) >= cfg["auto_submit_min_score"]:
             outcome = _submit(page, filler.SUBMIT, result)
             browser.close()
             return outcome
 
         # Review mode, or auto mode that can't safely submit: hand over to the human.
-        why = _handover_reason(result, auto, job, cfg)
+        why = _handover_reason(result, auto, job, cfg, review_only)
         if headless:
             browser.close()
             return Outcome("needs_manual", why, result)
@@ -77,13 +85,16 @@ def _submit(page, selector: str, result: FillResult) -> Outcome:
                                        "or the posting before re-applying", result)
 
 
-def _handover_reason(r: FillResult, auto: bool, job, cfg) -> str:
+def _handover_reason(r: FillResult, auto: bool, job, cfg, review_only: bool = False) -> str:
     if r.captcha:
         return "A CAPTCHA/bot check is on this form. The bot never solves these, so it's yours to finish."
     if r.unanswered_required:
         return "Required questions the bot had no answer for: " + "; ".join(r.unanswered_required)
     if r.errors:
         return "Some fields errored: " + "; ".join(r.errors)
+    if auto and review_only:
+        return (f"{job['source']} forms have more steps after this one, so the bot never "
+                "auto-submits them. Finish the remaining steps yourself.")
     if auto:
         return f"Score {job['score']} is below auto_submit_min_score ({cfg['auto_submit_min_score']})."
     return "Review mode: form is filled."

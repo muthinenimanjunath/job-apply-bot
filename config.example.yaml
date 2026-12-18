@@ -57,11 +57,19 @@ search:
 #   job-boards.greenhouse.io/<slug>/...   or  boards.greenhouse.io/<slug>  -> greenhouse
 #   jobs.lever.co/<slug>/...                                              -> lever
 #   jobs.ashbyhq.com/<slug>/...                                           -> ashby
+#   apply.workable.com/<slug>/...                                         -> workable
+#   jobs.smartrecruiters.com/<CompanyId>/...  (case matters)              -> smartrecruiters
+#   <tenant>.wdN.myworkdayjobs.com/<Site>/...  (list the whole site URL)  -> workday
+# Workday jobs are fetched and scored, then opened in your browser to finish (Workday needs an
+# account with each employer). SmartRecruiters forms are filled one step, then handed to you.
 # Run `python -m jobbot fetch -v` to see which slugs work.
 companies:
   greenhouse: []      # e.g. [company-slug-1, company-slug-2]
   lever: []
   ashby: [cohere]
+  workable: []
+  smartrecruiters: []
+  workday: []         # e.g. ["https://company.wd3.myworkdayjobs.com/CareerSiteName"]
 
 # Answers to screening questions. Each rule is a regex matched against the question text;
 # the first match wins. A required question with no matching rule is never guessed:

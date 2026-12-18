@@ -6,14 +6,15 @@ A Python tool that watches company job boards, scores each new posting against m
 
 ```
 fetch postings ──► filter & score ──► (cover letter) ──► fill form ──► review / submit ──► track
- Greenhouse API      title, skills,      Claude API,       Playwright     human or auto      SQLite
+ Greenhouse API      title, skills,      Anthropic API,    Playwright     human or auto      SQLite
  Lever API           location, level     fact-checked                                        + CSV
  Ashby API
+ Workable, SmartRecruiters, Workday
 ```
 
 ## Why I built it this way
 
-- **Uses official public APIs, not scraping.** Greenhouse, Lever and Ashby all publish job-board APIs, so collecting postings is reliable and within their rules.
+- **Uses public job-board feeds, not scraping.** Greenhouse, Lever, Ashby, Workable and SmartRecruiters publish job-board APIs. Workday career sites load their jobs from a JSON endpoint that needs no login, so the bot reads that instead of the HTML. For SmartRecruiters and Workday, full descriptions are only downloaded for jobs whose title passes your search filter, which keeps the number of requests small.
 - **Scoring you can explain.** Every score breaks down into title, skills, location and seniority points, and `show` tells you exactly why a job ranked where it did. No black box.
 - **Never guesses.** The bot fills a screening question only when a rule in the config answers it. If a required question has no rule, the job is handed back to me.
 - **Respects bot checks.** If a form has a CAPTCHA, the bot stops and leaves it for me. It never tries to solve or get around one. It also doesn't touch LinkedIn or Indeed, whose terms ban automated applications.
@@ -43,6 +44,9 @@ Open a company's careers page and click into any job. The URL shows which system
 | `job-boards.greenhouse.io/shopify/jobs/123` | `greenhouse` | `shopify` |
 | `jobs.lever.co/acme/abc-123` | `lever` | `acme` |
 | `jobs.ashbyhq.com/cohere/...` | `ashby` | `cohere` |
+| `apply.workable.com/acme/j/ABC123/` | `workable` | `acme` |
+| `jobs.smartrecruiters.com/Acme/744000...` | `smartrecruiters` | `Acme` (case matters) |
+| `rbc.wd3.myworkdayjobs.com/en-US/RBCGLOBAL1/job/...` | `workday` | the site URL: `https://rbc.wd3.myworkdayjobs.com/RBCGLOBAL1` |
 
 Run `python -m jobbot fetch -v` to confirm each slug works.
 
@@ -73,7 +77,7 @@ Start in review mode for a week or two. Every time the bot flags an unanswered q
 
 ### Cover letters (optional)
 
-Set `cover_letter.enabled: true`, run `pip install anthropic`, and set `ANTHROPIC_API_KEY`. Claude writes each letter using only facts from your CV. A check then flags any number in the letter that doesn't appear in the CV. Read every letter before it goes out.
+Set `cover_letter.enabled: true`, run `pip install anthropic`, and set `ANTHROPIC_API_KEY`. The model writes each letter using only facts from your CV. A check then flags any number in the letter that doesn't appear in the CV. Read every letter before it goes out.
 
 ### Which forms get filled
 
@@ -82,8 +86,11 @@ Set `cover_letter.enabled: true`, run `pip install anthropic`, and set `ANTHROPI
 | Greenhouse | ✓ | ✓ |
 | Lever | ✓ | ✓ |
 | Ashby | ✓ | ✓ |
+| Workable | ✓ | ✓ |
+| SmartRecruiters | ✓ | first step only, always handed to you (the form has more steps) |
+| Workday | ✓ | opens in your browser (each employer needs its own Workday account) |
 
-Workday and other systems aren't supported. Each company sets up its forms differently, and they need an account per employer.
+Workday matters in Canada: most banks, insurers and large employers use it, so it's worth watching even though you finish those applications yourself. The bot never touches LinkedIn or Indeed.
 
 ## Tests
 
@@ -92,16 +99,18 @@ pip install pytest
 pytest -q
 ```
 
-The form tests run the real filler against local copies of Greenhouse-, Lever- and Ashby-style forms. They cover automatic submission, handing over unanswered required questions, stopping at a CAPTCHA, and the score threshold.
+If Playwright's own Chromium isn't installed, set `JOBBOT_BROWSER_CHANNEL=chrome` to run the form tests with your installed Chrome.
+
+The form tests run the real filler against local copies of Greenhouse-, Lever-, Ashby-, Workable- and SmartRecruiters-style forms. They cover automatic submission, handing over unanswered required questions, stopping at a CAPTCHA, and the score threshold.
 
 ## Project layout
 
 ```
 jobbot/
-  sources/       greenhouse.py, lever.py, ashby.py: API clients
+  sources/       greenhouse, lever, ashby, workable, smartrecruiters, workday: job feeds
   scoring.py     filters and 0-100 score
   db.py          SQLite tracker
-  apply/         Playwright form fillers (greenhouse, lever, ashby) and review/auto logic
+  apply/         Playwright form fillers (greenhouse, lever, ashby, workable, smartrecruiters) and review/auto logic
   cover_letter.py
   cli.py
 tests/

@@ -56,8 +56,10 @@ def main(argv: list[str] | None = None) -> int:
 # ---------------- commands ----------------
 
 def cmd_fetch(db, cfg, args):
+    from .scoring import title_prefilter
     from .sources import fetch_all
-    jobs = fetch_all(cfg["companies"])
+    jobs = fetch_all(cfg["companies"], keep=title_prefilter(cfg),
+                     terms=cfg.get("search", {}).get("titles") or None)
     new = [j for j in jobs if db.upsert_job(j)]
     shortlisted = _score_rows(db, cfg, [db.get(j.key) for j in new])
     print(f"Fetched {len(jobs)} postings, {len(new)} new, {shortlisted} shortlisted "

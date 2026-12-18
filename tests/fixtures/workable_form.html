@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- Approximation of a Workable application form: React-rendered, labels wrap spans,
+     standard fields carry name/data-ui attributes, custom questions use QA_ ids. -->
+<html><body>
+<form data-ui="application-form" onsubmit="event.preventDefault(); document.body.innerHTML='<h2>Thank you for applying</h2>';">
+  <section data-ui="personal-information">
+    <label for="firstname"><span>First name</span><span>*</span></label>
+    <input id="firstname" name="firstname" data-ui="firstname" required>
+    <label for="lastname"><span>Last name</span><span>*</span></label>
+    <input id="lastname" name="lastname" data-ui="lastname" required>
+    <label for="email"><span>Email</span><span>*</span></label>
+    <input id="email" name="email" data-ui="email" type="email" required>
+    <label for="phone"><span>Phone</span></label>
+    <input id="phone" name="phone" data-ui="phone" type="tel">
+    <label for="address"><span>Address</span></label>
+    <input id="address" name="address" data-ui="address">
+  </section>
+  <section data-ui="profile">
+    <div data-ui="resume"><span>Resume</span><span>*</span>
+      <input id="input_files_input" type="file" data-ui="resume" accept=".pdf,.doc,.docx">
+    </div>
+    <label for="cover_letter"><span>Cover letter</span></label>
+    <textarea id="cover_letter" name="cover_letter" data-ui="cover_letter"></textarea>
+  </section>
+  <section data-ui="details">
+    <label for="QA_1001"><span>LinkedIn profile</span></label><input id="QA_1001" name="QA_1001">
+    <label for="QA_1002"><span>Are you legally authorized to work in Canada?</span><span>*</span></label>
+    <select id="QA_1002" name="QA_1002" required><option value=""></option><option>Yes</option><option>No</option></select>
+    <fieldset><legend>Will you require visa sponsorship?*</legend>
+      <label for="QA_1003_y">Yes</label><input type="radio" id="QA_1003_y" name="QA_1003" value="true">
+      <label for="QA_1003_n">No</label><input type="radio" id="QA_1003_n" name="QA_1003" value="false">
+    </fieldset>
+  </section>
+  {{EXTRA}}
+  <button type="submit" data-ui="submit">Submit application</button>
+</form>
+</body></html>
